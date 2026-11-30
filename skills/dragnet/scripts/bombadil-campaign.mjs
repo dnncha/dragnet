@@ -109,6 +109,25 @@ export function assertAllowedOrigin(origin, allowedHosts = []) {
   throw new Error(`bombadil campaign refuses origin ${origin}: fuzz a local or staging build you own, and name its host in allowedHosts`);
 }
 
+/**
+ * @param {{
+ *   binary: string,
+ *   origin: string,
+ *   specification: string,
+ *   directory: string,
+ *   fuzzTime?: string,
+ *   runTime?: string,
+ *   parallelism?: number,
+ *   chromeVariant?: string,
+ *   env?: NodeJS.ProcessEnv,
+ *   flags?: string[],
+ *   keepPassingTraces?: boolean,
+ *   allowedHosts?: string[],
+ *   disposableContainer?: boolean,
+ *   retries?: number,
+ *   log?: (line: string) => void
+ * }} options
+ */
 export async function runCampaign({
   binary,
   origin,
