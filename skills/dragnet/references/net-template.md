@@ -20,6 +20,15 @@ Scheduled: `<command>` (<scheduler, cadence, where red goes>)
 | weekly | Mutation testing of the money core | `...` | scheduled: launchd, Sunday 04:00, red opens an issue | 20 min | 84% killed on <date> |
 | production | Error tracking | Sentry project <name> | live | live | |
 
+## Scored signals & benchmarks (optional)
+
+Use this table for hill-climbing product, UX, or commercial evals (see `references/sweeps-and-evals.md`) so agents can track quality trajectory, not only binary pass/fail.
+
+| Signal | Metric | Direction | Baseline | Current | Fixture hash | Runs |
+|---|---|---|---|---|---|---|
+| Mobile UX sweep | Violations across key routes | lower | 12 | 0 | `sha256:...` | gate |
+| Price accuracy bench | MAE vs ground-truth suppliers (€) | lower | 4.20 | 1.15 | `sha256:...` | scheduled: daily, `BENCH_SCORE` |
+
 ## Risk surfaces
 
 | Surface | Paths | Risk (L×I) | Covered by | Status |
@@ -41,5 +50,5 @@ Runs names what triggers each signal: `compiler`, `hook`, `inner`, `gate`, `rele
 
 Rung is the prevention ladder in dragnet's escapes.md: 1 impossible, 2 deleted path, 3 rule, 4 sweep, 5 assertion, 6 property or fuzz, 7 regression test, 8 production. Write the number first, then the name, and for 5 to 8 add `above:` with why rungs 1 to 4 are impossible here, for example `7 regression test; above: one call site, value comes from the network`. Proved means red on the pre-fix code and on a planted sibling.
 
-Check it with `python3 tools/netcheck.py NET.md` (copied from dragnet's `scripts/netcheck.py`), and run that in the gate.
+Check it with `python3 tools/netcheck.py NET.md` (copied from dragnet's `scripts/netcheck.py`), and run that in the gate. Check a whole portfolio of repos at once with `python3 scripts/netcheck.py --fleet ~/github/*/NET.md`.
 ```

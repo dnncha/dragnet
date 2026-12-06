@@ -47,13 +47,22 @@ A tight loop is one an agent can run after every change and trust completely. Wo
 - Make every sweep name each offender by something grep can find: the href, id, test id or nearest labelled container. A list of sizes without locators costs a search per finding.
 - Make error messages in the product itself say what was wrong, where, and what was expected. Agents read them too.
 
+## Prune & speed budget
+
+A feedback net that only ratchets up and never subtracts becomes a slow tax on every agent turn.
+
+- **Treat gate bloat as a defect.** When the gate crosses ~10 minutes, cutting wall time back down outranks adding new gate checks. List the top 3 slowest steps first.
+- **Delete superseded and copy-pinning tests.** When a class-killing sweep or type guard lands, delete the hand-written Playwright or unit tests it replaced. Brittle tests that pin marketing copy, SEO headings, or static guide wording break on every product tweak without catching real bugs.
+- **Push browser assertions down to unit or static sweeps.** Keep Playwright/E2E for real wiring and rendered layout; move logic, copy rules, and schema checks to sub-second unit or AST checks.
+
 ## Wired
 
 - Every signal has a trigger: the compiler, a hook, the inner-loop command, the gate, the release script, a scheduler, or a live monitor. Record it in NET.md's `Runs` column.
 - "Nightly" is a cadence, not a trigger. Name the scheduler (cron, launchd, a CI schedule, the team's build machines) and where a red run goes: an issue, an email, a chat message. A scheduled job nobody reads is unwired.
-- Run scheduled suites against the latest main in a clean checkout, on the machines heavy work belongs on, with a timeout.
-- Mutation testing earns a schedule: weekly on the riskiest surface at minimum, with the score recorded in NET.md so a drop is visible. Where the tool supports it, also mutate only the lines a change touched at the gate.
-- A suite that only runs by hand decays: its fixtures rot and its first run in months fails for reasons nobody remembers. Wire it or delete it.
+- **Preflight every scheduled job before committing it.** Run it end-to-end on the actual target runner (not only locally) and confirm it passes cleanly inside 50% of its timeout. Check sync payload size so large `public/` or fixture directories do not burn minutes on every transfer.
+- **3-strike / 5-strike self-policing.** A scheduled job that fails or defers 3 runs in a row is a P0 broken signal for the next dragnet wave. After 5 consecutive infra timeouts or deferrals, auto-pause it with an issue instead of burning pool hours every night.
+- **Mutation testing requires a fast seam.** Only schedule full mutation testing on a surface whose targeted test suite runs in under 10 seconds. If the tests take minutes (e.g. integration or full-pipeline tests), log "extract fast unit tests" as a hole first, and use diff-scoped or incremental mutation (`stryker --incremental`, changed-lines `mutmut`) rather than multi-hour runs that time out.
+- A suite that only runs by hand — or a scheduled job with a 0% pass rate — decays and lies. Fix it, narrow it, or move it to Holes.
 
 ## Agent-specific
 

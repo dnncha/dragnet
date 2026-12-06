@@ -45,21 +45,25 @@ dragnet edits code, tests, config and NET.md in the repo, all of which git can r
 - **Quick mode:** you invoked dragnet yourself mid-task because something surfaced late, or the arguments name one bug.
 - **Branches:** the arguments or conversation name a narrower job (a slow loop, a coverage question). Use the branch table.
 
-## Deep mode: dive the whole project and improve everything
+## Deep mode: dive the whole project in shippable waves
 
 The target is the project at the current working directory (its git root). If the working directory is a scratch folder with no project, use the repo the conversation is about; if there is none, say so in one line and stop. Load the `compute-routing` skill before any build, gate or fan-out, and follow the repo's own AGENTS.md or CLAUDE.md for gates, release rules and compute routing.
 
-"Everything" means everything dragnet owns: every defect in the code, every hole in the net, every slow, flaky or vague signal, every unwired check, and every written rule nothing enforces. Feature work and redesigns are out of scope; a bug in a feature is in.
+"Everything" means everything dragnet owns: defects in the code, holes in the net, slow, flaky or bloated signals, unwired or broken scheduled jobs, and written rules nothing enforces. Feature work and redesigns are out of scope; a bug in a feature is in.
 
-1. **Recon the whole history.** Run steps 1 to 3 in full, with `scripts/recon.sh <repo> <days since first commit>` so every escape-like commit is in view, not only the last 90 days. Run every existing signal at its strictest setting and record what is red.
-2. **Hunt defects on every surface.** For each risk surface from step 2, read the code itself, not only its tests, looking for the bug classes in [references/catch-map.md](references/catch-map.md). Turn on every cheap strictness the stack offers (strictest compiler mode, warnings as errors, sanitizers, exhaustive lint) and run mutation testing, fuzzing and property tests on the riskiest surfaces. Fan the read-only audits out to subagents, one per surface or two, within the Mac admission limits; give each the surface's paths and the catch-map classes, and have each return defects with file, line, failing input and expected-vs-actual. Verify every reported defect yourself before fixing it.
-3. **Fix every defect and kill every class.** Run each confirmed defect through the four moves. Group by class first, so one type or lint rule replaces many fixes. Then run step 4 over every escape in the whole history and re-climb every row in NET.md.
-4. **Tighten and wire the loop.** Run step 5 on every tier, not only the slowest.
-5. **Close every hole you can.** Run step 7 on every hole ranked in NET.md, not only the top three, in rank order. Defer a hole only when it is too large for the session, and list it in NET.md with its locator and the next step.
-6. **Repeat until dry.** After each round, rerun the gate and the new signals. Anything new they catch starts another round. Stop when a round finds no new defect, or when everything left is a deferred hole.
-7. **Ship.** Commit in reviewable pieces (one class or hole per commit, naming the defects it fixed), run the repo's gate, and ship as far as the repo's rules and the user's standing instructions allow (see What dragnet changes outside the code).
+**Ship in bounded waves, not marathons.** A deep-mode session ships **one focused wave**: 1 to 3 highest-ROI clusters (typically 3 to 8 commits, one clean PR or mergeable branch), then stops with remaining holes ranked in `NET.md`. Never stack 20+ commits on an unmerged branch chasing diminishing returns.
 
-Done when every confirmed defect is fixed, every escape class has its highest guard proven red on a planted sibling, every signal has a trigger, the gate is green, NET.md is current with only deferred holes left, and the work has shipped. Report in a few lines: defects fixed (count and the worst three), classes killed, holes closed, inner-loop and gate times before and after, and the deferred holes.
+**Compute-trap abort rule.** If a mutation, fuzz, or browser run cannot finish in under 20 minutes on the target runner without refactoring slow tests first, stop trying to squeeze it under the timeout. Log the prerequisite (for example, "extract fast unit tests before mutating") in `NET.md` and move to the next cluster.
+
+1. **Recon the whole history & audit existing drag.** Run steps 1 to 3 in full, with `scripts/recon.sh <repo> <days since first commit>` so every escape-like commit is in view. Run every existing signal at its strictest setting, record wall times, and check whether any scheduled job has failed or deferred 3+ times in a row (a broken scheduled job is a P0 defect in the net).
+2. **Prune and speed up before adding.** If the gate exceeds 10 minutes — or carries brittle copy/SEO/duplicate E2E tests that test logic already covered at unit level — subtract or push them down first. A bloated gate slows every future agent turn.
+3. **Hunt defects on the riskiest surfaces.** For the top risk surfaces from step 2, read the code itself, not only its tests, looking for the bug classes in [references/catch-map.md](references/catch-map.md). Turn on cheap strictness (strictest compiler mode, warnings as errors, sanitizers, exhaustive lint) and run diff-scoped mutation, fuzzing or property tests where a fast seam exists. Fan read-only audits out to subagents within Mac admission limits; verify every reported defect yourself before fixing it.
+4. **Fix defects and kill classes (top 1–3 clusters).** Run each confirmed defect through the four moves. Group by class first, so one type or lint rule replaces many fixes. Re-climb open classes and highest-value deferred rows in `NET.md`.
+5. **Tighten, wire, and preflight the loop.** Run step 5 on every tier. Before adding or keeping any scheduled job in `net-schedule.json`, prove it passes end-to-end on the actual target runner inside 50% of its timeout with a clean sync payload.
+6. **Close top holes in this wave.** Run step 7 on the highest-ROI holes ranked in `NET.md` (including reusable sweeps and scored evals from [references/sweeps-and-evals.md](references/sweeps-and-evals.md)). Defer anything outside this wave in `NET.md` with its locator and next step.
+7. **Ship the wave.** Commit in reviewable pieces (one class or hole per commit, naming the defects it fixed), run the repo's gate, and ship as far as the repo's rules and the user's standing instructions allow (see What dragnet changes outside the code).
+
+Done when this wave's confirmed defects are fixed, each escape class has its highest guard proven red on a planted sibling, broken scheduled jobs are fixed or paused, the gate is green (and no slower than before without justification), `NET.md` is current with remaining holes ranked, and the wave has shipped. Report in a few lines: defects fixed (count and the worst three), classes killed, holes closed, tests pruned, inner-loop and gate times before and after, and the top remaining holes.
 
 ## Quick mode: an escape mid-task
 
@@ -117,13 +121,17 @@ Then re-climb the old log. Run `scripts/netcheck.py NET.md`: for each open class
 
 Done when every live defect is fixed, every escape's class has a guard at the highest rung the project allows, each guard demonstrably fails on the pre-fix code, and netcheck reports no open class you could close this session.
 
-### 5. Tighten the loop
+### 5. Tighten, prune, and wire the loop
 
-Place every signal in a tier. The inner loop runs in seconds after every change. The gate is one command that runs before every commit or merge. Slow work belongs in nightly or background runs. If any tier is too slow, flaky or vague to steer an agent, apply [references/loop.md](references/loop.md). These timings are targets for the design, not gate-failing budgets. Report times as numbers and never fail a build on a limit fitted to today's measurement.
+Place every signal in a tier. The inner loop runs in seconds after every change. The gate is one command that runs before every commit or merge. Slow work belongs in nightly or background runs. If any tier is too slow, flaky, bloated or vague to steer an agent, apply [references/loop.md](references/loop.md).
 
-Then wire every signal. Each row in NET.md's signals table names its trigger in a `Runs` column: `compiler`, `hook`, `inner`, `gate`, `release`, `live`, or `scheduled: <scheduler>, <cadence>`. Slow suites (mutation testing, long fuzz and property runs, full browser matrices, model checking at depth, real-data benchmarks) go to a real scheduler: a CI schedule, or a cron or launchd entry checked into the repo for the build machines the environment already uses, with a red run reaching a person or an issue tracker. Install it on a machine only under the rules in What dragnet changes outside the code. Mutation testing on the riskiest surface is scheduled at least weekly, and a fast slice (mutants on the lines a change touched) runs at the gate where the tool supports it. A signal nobody wires moves to Holes; it does not stay in the signals table looking covered.
+**Prune to keep the gate fast.** A net that only adds checks and never subtracts eventually doubles its gate time. When a gate exceeds 10 minutes — or when a new class-killing sweep supersedes older hand-written tests — delete brittle copy/SEO/duplicate E2E tests and push logic tests down to unit level. Measure wall time before and after.
 
-Done when the inner loop and the gate are each one documented command, every flaky test is fixed or quarantined with a named reason, and every signal has a trigger.
+**Wire and preflight every signal.** Each row in NET.md's signals table names its trigger in a `Runs` column: `compiler`, `hook`, `inner`, `gate`, `release`, `live`, or `scheduled: <scheduler>, <cadence>`. Slow suites (mutation testing, long fuzz and property runs, full browser matrices, model checking at depth, real-data benchmarks) go to a real scheduler with a red run reaching a person or an issue tracker. Before adding a scheduled job, preflight it end-to-end on the actual target runner so it finishes cleanly inside 50% of its timeout (and check sync payload size so large build/public artifacts aren't shipped every run). Any scheduled job that fails or defers 3 runs in a row is a P0 broken signal to fix or pause, not background noise.
+
+**Mutation testing requires a fast seam.** Schedule mutation testing on the riskiest surface only when its target test suite runs in under 10 seconds (otherwise log "extract fast unit tests" as the hole first), and prefer incremental or changed-lines mutation (`stryker --incremental`, diff-scoped `mutmut`) over multi-hour full-module runs. A signal nobody wires — or a scheduled job that has never passed — moves to Holes; it does not stay in the signals table looking covered.
+
+Done when the inner loop and the gate are each one documented command, brittle/redundant tests are pruned, every flaky test is fixed or quarantined with a named reason, and every signal has a working trigger.
 
 ### 6. Write NET.md
 
@@ -148,8 +156,9 @@ Done when each new signal has been seen to fail on an injected fault and pass on
 - [references/escapes.md](references/escapes.md): escape analysis.
 - [references/loop.md](references/loop.md): making signals faster, more honest and more precise.
 - [references/net-template.md](references/net-template.md): the NET.md layout.
-- `scripts/netcheck.py`: checks a NET.md. Every signal names its trigger, every escape names a real guard and its rung with a reason when below 4. It lists deferred climbs, unproved guards and recurring classes with no class-killing guard, and says how to migrate an older layout.
+- `scripts/netcheck.py`: checks a NET.md (or a whole fleet with `--fleet`). Every signal names its trigger, every escape names a real guard and its rung with a reason when below 4. It lists deferred climbs, unproved guards and recurring classes with no class-killing guard, and says how to migrate an older layout.
 - [references/ui-properties.md](references/ui-properties.md): property-based UI exploration with Bombadil: gate and nightly tiers, swarm fuzzing, shrinking, coverage of the walk, properties worth writing, a fault suite that proves each property, and keeping driver errors out of the verdict.
+- [references/sweeps-and-evals.md](references/sweeps-and-evals.md): proven cross-repo recipes for mobile/design-system sweeps, written-rules-to-enforcement inventories, live-journey drift guards, and tamper-evident scored UX/commercial evals (`BENCH_SCORE`).
 
 ## Starting nets
 

@@ -81,6 +81,7 @@ def no_problems() -> list[Problem]:
 @dataclass
 class Net:
     signals: list[Signal] = field(default_factory=no_signals)
+    scored_signals: list[Signal] = field(default_factory=no_signals)
     escapes: list[Escape] = field(default_factory=no_escapes)
     problems: list[Problem] = field(default_factory=no_problems)
 
@@ -138,7 +139,7 @@ def check_signal(tier: str, runs: str, label: str) -> str | None:
     return None
 
 
-def read_signals(net: Net, heading: str, rows: list[Row]) -> None:
+def read_signals(net: Net, heading: str, rows: list[Row], *, scored: bool = False) -> None:
     header = [h.lower() for h in rows[0][1]]
     tier_i = column(header, "tier")
     runs_i = column(header, "runs")
@@ -147,11 +148,13 @@ def read_signals(net: Net, heading: str, rows: list[Row]) -> None:
         net.problems.append(Problem(rows[0][0], f"signals table under '{heading}' has no 'Runs' column naming what triggers each signal. "
                                                  "This NET.md predates it: add the column from net-template.md and fill one trigger per row"))
         return
+    target = net.scored_signals if scored else net.signals
     for number, row in rows[1:]:
         if is_separator(row):
             continue
-        signal = Signal(number, cell(row, tier_i), cell(row, runs_i), cell(row, name_i))
-        net.signals.append(signal)
+        tier = cell(row, tier_i) if tier_i is not None else ("scored" if scored else "")
+        signal = Signal(number, tier, cell(row, runs_i), cell(row, name_i))
+        target.append(signal)
         message = check_signal(signal.tier, signal.runs, (signal.signal or signal.tier)[:70])
         if message:
             net.problems.append(Problem(number, message))
@@ -190,6 +193,9 @@ def check(text: str) -> Net:
     saw_signals = saw_escapes = False
     for heading, rows in tables(text):
         lowered = heading.lower()
+        if "scored" in lowered or "benchmark" in lowered:
+            read_signals(net, heading, rows, scored=True)
+            continue
         if "signal" in lowered or lowered.startswith("commands"):
             saw_signals = True
             read_signals(net, heading, rows)
@@ -230,6 +236,7 @@ def report(path: str, as_json: bool) -> bool:
         say(json.dumps({
             "file": path,
             "signals": len(net.signals),
+            "scored_signals": len(net.scored_signals),
             "escapes": len(net.escapes),
             "rungs": {str(k): rungs[k] for k in sorted(rungs)},
             "class_killing": killed,
@@ -239,7 +246,8 @@ def report(path: str, as_json: bool) -> bool:
             "problems": [asdict(p) for p in net.problems],
         }, indent=2))
         return not net.problems
-    say(f"{path}: {len(net.signals)} signals, {len(net.escapes)} escapes")
+    scored_part = f", {len(net.scored_signals)} scored" if net.scored_signals else ""
+    say(f"{path}: {len(net.signals)} signals{scored_part}, {len(net.escapes)} escapes")
     if net.escapes:
         say("  rungs: " + ", ".join(f"{k} {RUNG_NAMES[k]}: {rungs[k]}" for k in sorted(rungs)))
         say(f"  class-killing guards (rungs 1-4): {killed} of {len(net.escapes)}")
@@ -259,12 +267,64 @@ def report(path: str, as_json: bool) -> bool:
     return not net.problems
 
 
+def fleet_report(paths: Sequence[str], as_json: bool) -> bool:
+    summaries: list[dict[str, object]] = []
+    all_ok = True
+    for raw in paths:
+        target = Path(raw)
+        if target.is_dir():
+            target = target / "NET.md"
+        if not target.is_file():
+            continue
+        net = check(target.read_text())
+        rungs = Counter(e.rung for e in net.escapes)
+        killed = sum(rungs[r] for r in CLASS_KILLING)
+        climbable = sum(1 for e in net.escapes if CLIMBABLE.search(e.cell))
+        unproved = sum(1 for e in net.escapes if NOT_PROVED.match(e.proved))
+        groups = len(open_classes(net.escapes))
+        ok = not net.problems
+        all_ok = all_ok and ok
+        name = target.parent.name or str(target)
+        summaries.append({
+            "repo": name,
+            "file": str(target),
+            "ok": ok,
+            "signals": len(net.signals),
+            "scored_signals": len(net.scored_signals),
+            "escapes": len(net.escapes),
+            "class_killing": killed,
+            "climbable": climbable,
+            "unproved": unproved,
+            "open_classes": groups,
+            "problems": len(net.problems),
+        })
+    if as_json:
+        say(json.dumps(summaries, indent=2))
+        return all_ok
+    say(f"{'Repo':24} {'Status':6} {'Sig':>4} {'Scrd':>4} {'Esc':>4} {'R1-4':>8} {'Def':>4} {'Unp':>4} {'Open':>4} {'Err':>4}")
+    for row in summaries:
+        esc = int(str(row["escapes"]))
+        ck = int(str(row["class_killing"]))
+        pct = f"{round(100 * ck / esc)}%" if esc else "-"
+        status = "PASS" if row["ok"] else "FAIL"
+        say(
+            f"{str(row['repo'])[:24]:24} {status:6} {int(str(row['signals'])):4d} "
+            f"{int(str(row['scored_signals'])):4d} {esc:4d} {f'{ck}({pct})':>8} "
+            f"{int(str(row['climbable'])):4d} {int(str(row['unproved'])):4d} "
+            f"{int(str(row['open_classes'])):4d} {int(str(row['problems'])):4d}"
+        )
+    return all_ok
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Check a NET.md: every signal wired to a trigger, every escape guard on a "
                                                  "named rung, with a reason when it is below rung 4.")
     parser.add_argument("paths", nargs="*", default=["NET.md"])
     parser.add_argument("--json", action="store_true")
+    parser.add_argument("--fleet", action="store_true", help="print a one-line-per-repo portfolio summary across NET.md files or repo directories")
     args = parser.parse_args(argv)
+    if args.fleet:
+        return 0 if fleet_report(args.paths, args.json) else 1
     results = [report(p, args.json) for p in args.paths]
     return 0 if all(results) else 1
 
