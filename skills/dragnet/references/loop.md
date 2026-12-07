@@ -24,7 +24,7 @@ A tight loop is one an agent can run after every change and trust completely. Wo
 - Use real, fast dependencies over mocks: in-memory or containerised databases with per-test transactions or templates, local fakes for HTTP.
 - Parallelise and shard: `vitest` threads, `pytest-xdist`, `cargo nextest`, `go test -p`, Playwright workers, parallel testing in Xcode.
 - Cache builds and test results, and only run what the change can affect (test impact analysis, `--changed`, affected-project graphs in monorepos).
-- Move slow, rarely failing suites (fuzzing, load, full mutation, device matrices) to nightly runs, and keep a fast slice of each at the gate.
+- Keep heavy suites (mutation testing, fuzzing, load, device matrices) on-demand and diff-scoped rather than running unconditionally in `pre-push`, default gates, or nightly schedules.
 - Remove sleeps and fixed waits; wait on conditions instead.
 - Run heavy suites on build machines when the local machine is shared or small, following the environment's routing rules.
 
@@ -59,10 +59,10 @@ A feedback net that only ratchets up and never subtracts becomes a slow tax on e
 
 - Every signal has a trigger: the compiler, a hook, the inner-loop command, the gate, the release script, a scheduler, or a live monitor. Record it in NET.md's `Runs` column.
 - "Nightly" is a cadence, not a trigger. Name the scheduler (cron, launchd, a CI schedule, the team's build machines) and where a red run goes: an issue, an email, a chat message. A scheduled job nobody reads is unwired.
-- **Preflight every scheduled job before committing it.** Run it end-to-end on the actual target runner (not only locally) and confirm it passes cleanly inside 50% of its timeout. Check sync payload size so large `public/` or fixture directories do not burn minutes on every transfer.
-- **3-strike / 5-strike self-policing.** A scheduled job that fails or defers 3 runs in a row is a P0 broken signal for the next dragnet wave. After 5 consecutive infra timeouts or deferrals, auto-pause it with an issue instead of burning pool hours every night.
-- **Mutation testing requires a fast seam.** Only schedule full mutation testing on a surface whose targeted test suite runs in under 10 seconds. If the tests take minutes (e.g. integration or full-pipeline tests), log "extract fast unit tests" as a hole first, and use diff-scoped or incremental mutation (`stryker --incremental`, changed-lines `mutmut`) rather than multi-hour runs that time out.
-- A suite that only runs by hand — or a scheduled job with a 0% pass rate — decays and lies. Fix it, narrow it, or move it to Holes.
+- **Never bloat `pre-push` or `pre-commit` hooks.** Hooks must stay diff-scoped and finish in seconds; never run full multi-package builds, sanitizers, or E2E suites unconditionally on every push.
+- **No redundant build-then-test or compile-fail loops in gates.** Drop `build` steps when `test` already compiles, and keep multi-invocation compile-fail matrices manual or diff-scoped to the model file.
+- **No nightly Bombadil, mutation, or TLA+ schedules.** Only schedule fast, high-signal operational checks (e.g. crash/production monitors). Run mutation testing interactively on fast (<10 s) unit seams when strengthening assertions, never on a daily schedule.
+- **3-strike auto-delete/pause.** A scheduled job that fails or defers 3 runs in a row must be fixed or deleted, never left burning compute.
 
 ## Agent-specific
 
