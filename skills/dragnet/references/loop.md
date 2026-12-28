@@ -52,7 +52,7 @@ A tight loop is one an agent can run after every change and trust completely. Wo
 A feedback net that only ratchets up and never subtracts becomes a slow tax on every agent turn.
 
 - **Treat gate bloat as a defect.** When the gate crosses ~10 minutes, cutting wall time back down outranks adding new gate checks. List the top 3 slowest steps first.
-- **Delete superseded and copy-pinning tests.** When a class-killing sweep or type guard lands, delete the hand-written Playwright or unit tests it replaced. Brittle tests that pin marketing copy, SEO headings, or static guide wording break on every product tweak without catching real bugs.
+- **Delete superseded and copy-pinning tests.** Remove an older test only after proving the replacement catches its failures at equivalent fidelity. Brittle tests that pin marketing copy, SEO headings, or static guide wording break on every product tweak without catching real bugs.
 - **Push browser assertions down to unit or static sweeps.** Keep Playwright/E2E for real wiring and rendered layout; move logic, copy rules, and schema checks to sub-second unit or AST checks.
 
 ## Wired
@@ -70,4 +70,4 @@ A feedback net that only ratchets up and never subtracts becomes a slow tax on e
 - Agents trust green. A suite with weak assertions trains overconfidence. Mutation-test the core to find tests that pass without checking anything.
 - Agents loop on noise. Warnings that never fail the build, and logs full of expected errors, waste their attention. Make the gate quiet when green.
 - Agents can write tests faster than humans can. Spend that on properties, fuzz harnesses and stateful models, the techniques humans skip because they take thought.
-- When an agent fixes a bug, the commit should contain the fix for every sibling and the guard that kills the class, at the fastest tier it can run. Require it in AGENTS.md.
+- When an agent fixes a bug, the commit should contain the fix for every sibling and the guard that catches related faults, at the fastest tier it can run. Require it in AGENTS.md.

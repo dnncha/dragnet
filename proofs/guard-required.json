@@ -1,0 +1,48 @@
+{
+  "check": [
+    "python3",
+    "-B",
+    "tests/guard.py"
+  ],
+  "class": "False proof",
+  "date": "2026-12-28",
+  "files": {
+    "skills/dragnet/scripts/netcheck.py": "b98d1fee4ea6ecde252204f116a98b0819083a2f2a36a8049c8b228fa4d1b105",
+    "tests/guard.py": "130bce0dd9341facae16015909881e58388c7c22a6172368f8b3094945971817",
+    "tools/check.sh": "872ab2df713a871cbd10e6625f6de2d04f22bd92ab38ac5409854990e955dca0"
+  },
+  "gate": [
+    "bash",
+    "tools/check.sh"
+  ],
+  "guard": "guard-required",
+  "outcome": "Reject unnamed guards",
+  "runs": {
+    "control": {
+      "exit": 0,
+      "marker": "PASS guard-required control",
+      "ms": 49.23
+    },
+    "fixed": {
+      "exit": 0,
+      "marker": "PASS guard-required fixed",
+      "ms": 51.02
+    },
+    "gate": {
+      "exit": 0,
+      "marker": "PASS guard-required",
+      "ms": 1291.834
+    },
+    "original": {
+      "exit": 1,
+      "marker": "FAIL guard-required original",
+      "ms": 48.858
+    },
+    "sibling": {
+      "exit": 1,
+      "marker": "FAIL guard-required sibling",
+      "ms": 51.811
+    }
+  },
+  "version": 1
+}

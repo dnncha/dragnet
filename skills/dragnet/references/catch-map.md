@@ -1,6 +1,6 @@
 # Catch map
 
-Generated from `data/catalog.json`. For each bug class, the signals that catch it, earliest and cheapest first. When a bug escapes, fix it first, then climb the prevention ladder in escapes.md. Use this row to pick the fastest signal for the rungs that need one: start at the top and take the first the project can afford.
+Generated from `data/catalog.json`. Use these options to compare reach, fidelity, speed and reliability against the observable outcome in escapes.md. Order reflects tier and speed only.
 
 ## logic
 
@@ -16,8 +16,8 @@ wrong result from correct-looking code
 8. **Differential tests** (gate, seconds): Refactors, rewrites, ports to a new language, fast paths against slow reference code.
 9. **Model-based and stateful tests** (gate, seconds): Caches, editors, sync engines, state machines, anything with history.
 10. **LLM evals** (gate, minutes): Any feature whose output comes from a model.
-11. **Property-based UI exploration** (gate, minutes): Any web or terminal UI an agent edits often: forms, checkout, dashboards, multi-step flows. A short run at the gate, long swarm fuzz campaigns nightly.
-12. **Model checking** (nightly, minutes): Protocols, distributed algorithms, locking schemes, sync logic.
+11. **Model checking** (on-demand, minutes): Protocols, distributed algorithms, locking schemes, sync logic.
+12. **Property-based UI exploration** (on-demand, minutes): Any web or terminal UI an agent edits often: forms, checkout, dashboards, multi-step flows. Use only on demand. Turn findings into deterministic checks.
 13. **Code review** (human, manual): Every change worth keeping.
 14. **Formal verification** (human, manual): Crypto, consensus, compilers, safety-critical kernels.
 
@@ -32,8 +32,8 @@ edge cases: empty, huge, unicode, negative, boundary values
 5. **Property-based tests** (inner, seconds): Parsers, serializers, encoders, math, data structures, anything with a round-trip.
 6. **Combinatorial and pairwise tests** (gate, seconds): Feature flags, settings screens, build matrices, option-heavy CLIs.
 7. **Differential tests** (gate, seconds): Refactors, rewrites, ports to a new language, fast paths against slow reference code.
-8. **Fuzzing** (nightly, hours): Untrusted input: file formats, network protocols, parsers, decoders.
-9. **Symbolic and concolic execution** (nightly, hours): Small, critical functions with complex branching.
+8. **Fuzzing** (on-demand, hours): Untrusted input: file formats, network protocols, parsers, decoders.
+9. **Symbolic and concolic execution** (on-demand, hours): Small, critical functions with complex branching.
 10. **Exploratory testing** (human, manual): After any user-visible change, before a release.
 11. **Formal verification** (human, manual): Crypto, consensus, compilers, safety-critical kernels.
 
@@ -52,9 +52,9 @@ crashes, panics, hangs, memory corruption
 1. **Property-based tests** (inner, seconds): Parsers, serializers, encoders, math, data structures, anything with a round-trip.
 2. **Sanitizers** (gate, seconds): Any native, unsafe or concurrent code. Run the existing suite under them.
 3. **Smoke tests** (gate, seconds): After every build and every deploy.
-4. **Property-based UI exploration** (gate, minutes): Any web or terminal UI an agent edits often: forms, checkout, dashboards, multi-step flows. A short run at the gate, long swarm fuzz campaigns nightly.
-5. **Fuzzing** (nightly, hours): Untrusted input: file formats, network protocols, parsers, decoders.
-6. **Symbolic and concolic execution** (nightly, hours): Small, critical functions with complex branching.
+4. **Property-based UI exploration** (on-demand, minutes): Any web or terminal UI an agent edits often: forms, checkout, dashboards, multi-step flows. Use only on demand. Turn findings into deterministic checks.
+5. **Fuzzing** (on-demand, hours): Untrusted input: file formats, network protocols, parsers, decoders.
+6. **Symbolic and concolic execution** (on-demand, hours): Small, critical functions with complex branching.
 7. **Observability and error tracking** (production, continuous): Every shipped product.
 8. **Formal verification** (human, manual): Crypto, consensus, compilers, safety-critical kernels.
 
@@ -90,8 +90,8 @@ migrations, persistence, serialization, data loss
 3. **Property-based tests** (inner, seconds): Parsers, serializers, encoders, math, data structures, anything with a round-trip.
 4. **Integration tests** (gate, seconds): Anything that talks to storage or another process.
 5. **Model-based and stateful tests** (gate, seconds): Caches, editors, sync engines, state machines, anything with history.
-6. **Property-based UI exploration** (gate, minutes): Any web or terminal UI an agent edits often: forms, checkout, dashboards, multi-step flows. A short run at the gate, long swarm fuzz campaigns nightly.
-7. **Deterministic simulation** (nightly, minutes): Databases, sync engines, distributed systems, anything with retries and timeouts.
+6. **Deterministic simulation** (on-demand, minutes): Databases, sync engines, distributed systems, anything with retries and timeouts.
+7. **Property-based UI exploration** (on-demand, minutes): Any web or terminal UI an agent edits often: forms, checkout, dashboards, multi-step flows. Use only on demand. Turn findings into deterministic checks.
 
 ## ui
 
@@ -99,7 +99,7 @@ broken flows, wrong UI state, dead buttons
 
 1. **Component tests** (inner, seconds): UI components with state, modules with several collaborators.
 2. **End-to-end tests** (gate, minutes): A handful of revenue-critical or signup-critical paths only.
-3. **Property-based UI exploration** (gate, minutes): Any web or terminal UI an agent edits often: forms, checkout, dashboards, multi-step flows. A short run at the gate, long swarm fuzz campaigns nightly.
+3. **Property-based UI exploration** (on-demand, minutes): Any web or terminal UI an agent edits often: forms, checkout, dashboards, multi-step flows. Use only on demand. Turn findings into deterministic checks.
 4. **Exploratory testing** (human, manual): After any user-visible change, before a release.
 
 ## visual
@@ -107,17 +107,17 @@ broken flows, wrong UI state, dead buttons
 layout, styling and rendering breakage
 
 1. **Localization and pseudo-localization** (gate, minutes): Any app with, or planning, translations.
-2. **Property-based UI exploration** (gate, minutes): Any web or terminal UI an agent edits often: forms, checkout, dashboards, multi-step flows. A short run at the gate, long swarm fuzz campaigns nightly.
-3. **Visual regression tests** (gate, minutes): Design systems, marketing pages, any UI an agent edits often.
+2. **Visual regression tests** (gate, minutes): Design systems, marketing pages, any UI an agent edits often.
+3. **Property-based UI exploration** (on-demand, minutes): Any web or terminal UI an agent edits often: forms, checkout, dashboards, multi-step flows. Use only on demand. Turn findings into deterministic checks.
 4. **Exploratory testing** (human, manual): After any user-visible change, before a release.
 
 ## perf
 
 slowness, memory growth, resource exhaustion
 
-1. **Property-based UI exploration** (gate, minutes): Any web or terminal UI an agent edits often: forms, checkout, dashboards, multi-step flows. A short run at the gate, long swarm fuzz campaigns nightly.
-2. **Benchmarks and performance regression tests** (nightly, minutes): Hot loops, startup time, rendering, audio, anything users feel.
-3. **Load, stress, spike and soak tests** (nightly, hours): Before launches, pricing changes or anything expecting a traffic jump.
+1. **Benchmarks and performance regression tests** (on-demand, minutes): Hot loops, startup time, rendering, audio, anything users feel.
+2. **Property-based UI exploration** (on-demand, minutes): Any web or terminal UI an agent edits often: forms, checkout, dashboards, multi-step flows. Use only on demand. Turn findings into deterministic checks.
+3. **Load, stress, spike and soak tests** (on-demand, hours): Before launches, pricing changes or anything expecting a traffic jump.
 4. **Canary and progressive rollout** (production, continuous): Any service with enough traffic to compare.
 5. **Observability and error tracking** (production, continuous): Every shipped product.
 6. **Shadow traffic and replay** (production, continuous): Rewrites of request-handling services.
@@ -131,10 +131,10 @@ races, deadlocks, ordering bugs
 3. **Concurrency and interleaving tests** (gate, seconds): Shared mutable state, actors, locks, async pipelines, lock-free code.
 4. **Model-based and stateful tests** (gate, seconds): Caches, editors, sync engines, state machines, anything with history.
 5. **Sanitizers** (gate, seconds): Any native, unsafe or concurrent code. Run the existing suite under them.
-6. **Deterministic simulation** (nightly, minutes): Databases, sync engines, distributed systems, anything with retries and timeouts.
-7. **Flaky test detection** (nightly, minutes): As soon as any test has failed and then passed on retry.
-8. **Model checking** (nightly, minutes): Protocols, distributed algorithms, locking schemes, sync logic.
-9. **Load, stress, spike and soak tests** (nightly, hours): Before launches, pricing changes or anything expecting a traffic jump.
+6. **Deterministic simulation** (on-demand, minutes): Databases, sync engines, distributed systems, anything with retries and timeouts.
+7. **Flaky test detection** (on-demand, minutes): As soon as any test has failed and then passed on retry.
+8. **Model checking** (on-demand, minutes): Protocols, distributed algorithms, locking schemes, sync logic.
+9. **Load, stress, spike and soak tests** (on-demand, hours): Before launches, pricing changes or anything expecting a traffic jump.
 
 ## security
 
@@ -145,9 +145,9 @@ vulnerabilities, leaked secrets, unsafe dependencies
 3. **Dependency and secret scanning** (gate, seconds): Every repo.
 4. **Sanitizers** (gate, seconds): Any native, unsafe or concurrent code. Run the existing suite under them.
 5. **Security static analysis (SAST)** (gate, seconds): Anything handling user input, auth or money.
-6. **Dynamic security scanning (DAST)** (nightly, hours): Public web apps and APIs.
-7. **Fuzzing** (nightly, hours): Untrusted input: file formats, network protocols, parsers, decoders.
-8. **Symbolic and concolic execution** (nightly, hours): Small, critical functions with complex branching.
+6. **Dynamic security scanning (DAST)** (on-demand, hours): Public web apps and APIs.
+7. **Fuzzing** (on-demand, hours): Untrusted input: file formats, network protocols, parsers, decoders.
+8. **Symbolic and concolic execution** (on-demand, hours): Small, critical functions with complex branching.
 9. **Code review** (human, manual): Every change worth keeping.
 10. **Penetration testing** (human, manual): Before handling money, health data or enterprise customers.
 
@@ -157,7 +157,7 @@ accessibility failures
 
 1. **Linting and static analysis** (edit, instant): Always. Turn each escaped bug class that a pattern can catch into a custom rule.
 2. **Accessibility checks** (gate, seconds): Every user interface.
-3. **Property-based UI exploration** (gate, minutes): Any web or terminal UI an agent edits often: forms, checkout, dashboards, multi-step flows. A short run at the gate, long swarm fuzz campaigns nightly.
+3. **Property-based UI exploration** (on-demand, minutes): Any web or terminal UI an agent edits often: forms, checkout, dashboards, multi-step flows. Use only on demand. Turn findings into deterministic checks.
 
 ## platform
 
@@ -165,7 +165,7 @@ works on one OS, browser, device or locale only
 
 1. **Combinatorial and pairwise tests** (gate, seconds): Feature flags, settings screens, build matrices, option-heavy CLIs.
 2. **Localization and pseudo-localization** (gate, minutes): Any app with, or planning, translations.
-3. **Compatibility and cross-platform tests** (nightly, minutes): Shipping to several browsers, OS versions or devices.
+3. **Compatibility and cross-platform tests** (on-demand, minutes): Shipping to several browsers, OS versions or devices.
 4. **Canary and progressive rollout** (production, continuous): Any service with enough traffic to compare.
 5. **Observability and error tracking** (production, continuous): Every shipped product.
 
@@ -173,10 +173,10 @@ works on one OS, browser, device or locale only
 
 bad behaviour when dependencies fail or slow down
 
-1. **Chaos and fault injection** (nightly, minutes): Services with dependencies, offline-capable apps, payment flows.
-2. **Deterministic simulation** (nightly, minutes): Databases, sync engines, distributed systems, anything with retries and timeouts.
-3. **Model checking** (nightly, minutes): Protocols, distributed algorithms, locking schemes, sync logic.
-4. **Load, stress, spike and soak tests** (nightly, hours): Before launches, pricing changes or anything expecting a traffic jump.
+1. **Chaos and fault injection** (on-demand, minutes): Services with dependencies, offline-capable apps, payment flows.
+2. **Deterministic simulation** (on-demand, minutes): Databases, sync engines, distributed systems, anything with retries and timeouts.
+3. **Model checking** (on-demand, minutes): Protocols, distributed algorithms, locking schemes, sync logic.
+4. **Load, stress, spike and soak tests** (on-demand, hours): Before launches, pricing changes or anything expecting a traffic jump.
 5. **Observability and error tracking** (production, continuous): Every shipped product.
 6. **Synthetic monitoring** (production, continuous): Signup, checkout, login and health endpoints.
 
@@ -205,7 +205,7 @@ something that used to work broke
 7. **End-to-end tests** (gate, minutes): A handful of revenue-critical or signup-critical paths only.
 8. **LLM evals** (gate, minutes): Any feature whose output comes from a model.
 9. **Visual regression tests** (gate, minutes): Design systems, marketing pages, any UI an agent edits often.
-10. **Benchmarks and performance regression tests** (nightly, minutes): Hot loops, startup time, rendering, audio, anything users feel.
+10. **Benchmarks and performance regression tests** (on-demand, minutes): Hot loops, startup time, rendering, audio, anything users feel.
 11. **Canary and progressive rollout** (production, continuous): Any service with enough traffic to compare.
 12. **Shadow traffic and replay** (production, continuous): Rewrites of request-handling services.
 13. **Synthetic monitoring** (production, continuous): Signup, checkout, login and health endpoints.

@@ -6,7 +6,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 DATA = json.loads((ROOT / "data" / "catalog.json").read_text())
 REFS = ROOT / "skills" / "dragnet" / "references"
 SPEED_ORDER = ["instant", "seconds", "minutes", "hours", "continuous", "manual"]
-TIER_ORDER = ["edit", "inner", "gate", "nightly", "production", "human"]
+TIER_ORDER = ["edit", "inner", "gate", "on-demand", "production", "human"]
 ECOSYSTEMS = [("js", "JS/TS"), ("python", "Python"), ("swift", "Swift"), ("rust", "Rust"), ("go", "Go"),
               ("jvm", "JVM"), ("c", "C/C++"), ("mobile", "Mobile"), ("binary", "Binaries"), ("any", "Any")]
 BY_ID = {t["id"]: t for t in DATA["techniques"]}
@@ -66,7 +66,7 @@ def catch_map():
     out = [
         "# Catch map",
         "",
-        "Generated from `data/catalog.json`. For each bug class, the signals that catch it, earliest and cheapest first. When a bug escapes, fix it first, then climb the prevention ladder in escapes.md. Use this row to pick the fastest signal for the rungs that need one: start at the top and take the first the project can afford.",
+        "Generated from `data/catalog.json`. Use these options to compare reach, fidelity, speed and reliability against the observable outcome in escapes.md. Order reflects tier and speed only.",
         "",
     ]
     for cls, desc in DATA["bug_classes"].items():

@@ -4,14 +4,14 @@ How to get the most out of a UI property tester such as [Bombadil](https://githu
 
 Examples assume Bombadil 0.8 or later. On 0.7.x, `--output-path` names a directory with `trace.jsonl` inside it, and there is no `--chrome-variant`, `bombadil trace` or `--coverage-symbols`.
 
-## The value comes from search effort, not from the gate run
+## On-demand exploration only
 
-A 10 to 30 second `test` from one page is a smoke check: it reaches shallow states only. The deep, multi-step bugs this technique exists for need long runs, many runs, and runs that start somewhere interesting. Split the work into two tiers:
+A 10 to 30 second `test` from one page is a smoke check: it reaches shallow states only. The deep, multi-step bugs this technique exists for need long runs, many runs, and runs that start somewhere interesting. Split the work into two interactive options:
 
 | Tier | Command | Purpose |
 |---|---|---|
-| gate | `bombadil browser test --headless --exit-on-violation --time-limit 30s ...` per surface | Catch a broken property on today's change in minutes |
-| nightly or background | `bombadil browser fuzz --headless --chrome-variant headless-shell --swarm --parallelism N --time-limit-fuzz 1h --time-limit-run 3m --output-path runs/run.bin <origin> spec.ts` | Find the bugs that need many steps, then shrink each one |
+| manual smoke | `bombadil browser test --headless --exit-on-violation --time-limit 30s ...` per surface | Catch a broken property on today's change in minutes |
+| manual search | `bombadil browser fuzz --headless --chrome-variant headless-shell --swarm --parallelism N --time-limit-fuzz 10m --time-limit-run 3m --output-path runs/run.bin <origin> spec.ts` | Find the bugs that need many steps, then shrink each one |
 
 - `--swarm` switches a random subset of action generators off in each run. It is the cheapest way to reach states that a uniform random walk almost never hits, because it stops common actions (scroll, back) from drowning out rare sequences.
 - `--chrome-variant headless-shell` renders frame by frame and gives up to four times the throughput of full Chrome. Use it for fuzz campaigns; keep full Chrome for a run whose screenshots someone will read.
@@ -19,9 +19,9 @@ A 10 to 30 second `test` from one page is a smoke check: it reaches shallow stat
 
 ### Ready-made campaign runner
 
-Copy [../scripts/bombadil-campaign.mjs](../scripts/bombadil-campaign.mjs) into the project's scripts. `runCampaign({ binary, origin, specification, directory, fuzzTime, runTime, parallelism, chromeVariant, env, flags, allowedHosts, disposableContainer, retries })` runs `fuzz --swarm` with coverage symbols, retries once on a transient driver failure before any trace is written, deletes passing traces, shrinks the first trace for each violated property with `--property`, writes screenshots, and leaves `summary.json` and `report.md` (shrunk steps, snapshots, reproduce command with cookies redacted, least-reached app scripts). It refuses any origin that is not localhost or a host named in `allowedHosts`, so a campaign only ever drives a build you own. Chromium keeps its sandbox; pass `disposableContainer: true` (or set `BOMBADIL_DISPOSABLE_CONTAINER=1`) only when the run is inside a throwaway container that cannot start Chromium otherwise. It also exports `traceStates`, `violationsInStates`, `driverFailure`, `sandboxFlags` and `writeCampaignRollup` (to combine multi-journey coverage into one `campaign-report.md`). Wire it to the same journey list, seeds and stubs the gate uses, behind one command such as `npm run fuzz:bombadil`. Bronora, Olladay, Supertimeultra and Skylark use it; Tankful, whose gate drives a fenced browser, uses the repeated-run form below.
+Copy [../scripts/bombadil-campaign.mjs](../scripts/bombadil-campaign.mjs) into the project's scripts. `runCampaign({ binary, origin, specification, directory, fuzzTime, runTime, parallelism, chromeVariant, env, flags, allowedHosts, disposableContainer, retries })` runs `fuzz --swarm` with coverage symbols, retries once on a transient driver failure before any trace is written, deletes passing traces, shrinks the first trace for each violated property with `--property`, writes screenshots, and leaves `summary.json` and `report.md` (shrunk steps, snapshots, reproduce command with cookies redacted, least-reached app scripts). It refuses any origin that is not localhost or a host named in `allowedHosts`, so a campaign only ever drives a build you own. Chromium keeps its sandbox; pass `disposableContainer: true` (or set `BOMBADIL_DISPOSABLE_CONTAINER=1`) only when the run is inside a throwaway container that cannot start Chromium otherwise. It also exports `traceStates`, `violationsInStates`, `driverFailure`, `sandboxFlags` and `writeCampaignRollup` (to combine multi-journey coverage into one `campaign-report.md`). Reuse the deterministic suite’s journey list, seeds and stubs, behind one command such as `npm run fuzz:bombadil`. Bronora, Olladay, Supertimeultra and Skylark use it; Tankful, whose gate drives a fenced browser, uses the repeated-run form below.
 
-When the gate drives a browser the harness owns (`test-external` behind a routed Playwright context), `fuzz` and `shrink` cannot be used without leaving that fence, because both launch their own browser. There, a campaign is the same fenced journey run several times for minutes each, with a fresh browser profile per run (state such as a dismissed cookie banner otherwise carries over and breaks the next run), keeping only failing traces with screenshots.
+When a manual run drives a browser the harness owns (`test-external` behind a routed Playwright context), `fuzz` and `shrink` cannot be used without leaving that fence, because both launch their own browser. There, a campaign is the same fenced journey run several times for minutes each, with a fresh browser profile per run (state such as a dismissed cookie banner otherwise carries over and breaks the next run), keeping only failing traces with screenshots.
 
 ## Every violation is shrunk before anyone reads it
 
@@ -55,11 +55,11 @@ Each extractor names its offenders with a locator (id, href, test id or nearest 
 
 ## Prove each property can fail
 
-A property that has never been seen to fail may check nothing: the extractor can return the wrong element, or the guard condition can be false everywhere. Keep a fault suite: a tiny local server that serves one broken fixture page per property and one clean page, runs the spec against each, and fails unless each broken page violates exactly its property and the clean page violates none. Run it in the gate. When a campaign finds a new bug, add its shape as a fixture.
+A property that has never been seen to fail may check nothing: the extractor can return the wrong element, or the guard condition can be false everywhere. Keep a fault suite: a tiny local server that serves one broken fixture page per property and one clean page, runs the spec against each, and fails unless each broken page violates exactly its property and the clean page violates none. Run this harness on demand and move deterministic regressions into the gate. When a campaign finds a new bug, add its shape as a fixture.
 
 ## Keep the harness honest
 
-- **Know the 0.8 sharp edges.** A violation exits 2. `bombadil trace --json` puts `action`, `state`, `snapshots` and `violations` under `metadata` on each line. `--coverage-symbols` refuses an existing file. `--output-path` names a file whose parent directory must already exist (0.7 created a directory itself), so create the evidence directory in the runner rather than trusting the caller; a gate that passes a fresh path otherwise fails every journey in a second. When a run fails with no violation, put Bombadil's last output lines in the failure message, because gate logs often keep only the tail. With `--chrome-variant headless-shell`, a `CHROME` override is ignored unless the file is named `chrome-headless-shell`, so name any wrapper script that. Outside the `--allow-url` boundary Bombadil offers no actions at all, so a Back into a login or consent page that bounces back ends the run with `no actions available`: allow those bounce pages explicitly.
+- **Know the 0.8 sharp edges.** A violation exits 2. `bombadil trace --json` puts `action`, `state`, `snapshots` and `violations` under `metadata` on each line. `--coverage-symbols` refuses an existing file. `--output-path` names a file whose parent directory must already exist (0.7 created a directory itself), so create the evidence directory in the runner rather than trusting the caller; a runner that passes a fresh path otherwise fails every journey in a second. When a run fails with no violation, put Bombadil's last output lines in the failure message, because gate logs often keep only the tail. With `--chrome-variant headless-shell`, a `CHROME` override is ignored unless the file is named `chrome-headless-shell`, so name any wrapper script that. Outside the `--allow-url` boundary Bombadil offers no actions at all, so a Back into a login or consent page that bounces back ends the run with `no actions available`: allow those bounce pages explicitly.
 
 Driver faults are not product failures. Treat them separately so agents do not learn that red means nothing.
 
@@ -70,9 +70,6 @@ Driver faults are not product failures. Treat them separately so agents do not l
 - **Clean up evidence.** Traces with screenshots are large. Write them under the job's own temporary directory, keep only failing traces, and delete the rest when the run ends. A RAM-backed `/tmp` on a build machine fills with them otherwise.
 - **Pin the tool version** in the lockfile, and read the release notes before upgrading: trace formats and output paths have changed between 0.x releases.
 
-## Where it sits in the net
+## Keep exploration separate
 
-- Inner loop: the fault suite for the property you are editing, and the pure functions behind each extractor.
-- Gate: one short `test` per key surface and viewport, `--exit-on-violation`, driver errors retried once.
-- Nightly or background: a `fuzz --swarm` campaign with coverage symbols, every violation shrunk and filed with its trace.
-- Escape log: when a person or a later tier finds a UI bug, ask which property would have caught it and whether the walk could reach that state. Add the property, or the seed data and actions that reach the state, or both.
+Run pure extractor tests in the inner loop. Run deterministic regressions in the gate. Never wire Bombadil into hooks, gates or schedules. Keep each interactive investigation under 20 minutes including setup. Preserve the seed, shrunk steps and observed user outcome.

@@ -8,8 +8,8 @@
     {
       "name": "dragnet",
       "source": "./",
-      "description": "Build a project's feedback net so coding agents catch their own mistakes fast, and turn every escaped bug into a guard that kills its whole class.",
-      "version": "0.2.0",
+      "description": "Catch recurring bugs, prove regression guards against independent faults and measure user-visible outcomes.",
+      "version": "0.3.0",
       "category": "testing",
       "keywords": [
         "testing",

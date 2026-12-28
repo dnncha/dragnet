@@ -1,7 +1,7 @@
 {
   "name": "dragnet",
-  "version": "0.2.0",
-  "description": "Build a project's feedback net so coding agents catch their own mistakes fast: fix every bug the net catches, turn each into a class-level guard (types, lint rules, sweeps, property tests, fuzzing, mutation testing), tighten the test loop.",
+  "version": "0.3.0",
+  "description": "Catch recurring bugs, prove regression guards against independent faults and measure user-visible outcomes.",
   "author": {
     "name": "Notchbird",
     "url": "https://notchbird.com"

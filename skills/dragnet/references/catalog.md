@@ -2,7 +2,7 @@
 
 Generated from `data/catalog.json`. Each entry is a feedback signal. Judge it by when it fires (tier), how fast it runs (speed), what it catches, and how precisely its failure points at the fix.
 
-Tiers: `edit` fires while the agent edits (editor, compiler, watch mode); `inner` the agent's change loop, run after every change; `gate` the one-command gate before a commit, merge or release; `nightly` scheduled or background runs; `production` signals from the running product; `human` needs a person.
+Tiers: `edit` fires while the agent edits (editor, compiler, watch mode); `inner` the agent's change loop, run after every change; `gate` the one-command gate before a commit, merge or release; `on-demand` focused investigations outside routine gates; `production` signals from the running product; `human` needs a person.
 
 ## Index
 
@@ -35,19 +35,19 @@ Tiers: `edit` fires while the agent edits (editor, compiler, watch mode); `inner
 | [End-to-end tests](#e2e) | gate | minutes | high | ui, wiring, regression, requirements |
 | [LLM evals](#evals) | gate | minutes | medium | logic, regression, requirements |
 | [Localization and pseudo-localization](#i18n) | gate | minutes | low | platform, visual |
-| [Property-based UI exploration](#ui-property) | gate | minutes | medium | ui, visual, a11y, crash, logic, data, perf |
 | [Visual regression tests](#visual) | gate | minutes | medium | visual, regression |
-| [Benchmarks and performance regression tests](#benchmark) | nightly | minutes | medium | perf, regression |
-| [Chaos and fault injection](#chaos) | nightly | minutes | high | resilience |
-| [Compatibility and cross-platform tests](#compatibility) | nightly | minutes | medium | platform |
-| [Deterministic simulation](#simulation) | nightly | minutes | high | concurrency, resilience, data |
-| [Flaky test detection](#flaky) | nightly | minutes | low | concurrency |
-| [Model checking](#model-checking) | nightly | minutes | high | concurrency, logic, resilience |
-| [Dynamic security scanning (DAST)](#dast) | nightly | hours | medium | security |
-| [Fuzzing](#fuzz) | nightly | hours | medium | crash, security, edge |
-| [Load, stress, spike and soak tests](#load) | nightly | hours | high | perf, resilience, concurrency |
-| [Mutation testing](#mutation) | nightly | hours | low | measures the net |
-| [Symbolic and concolic execution](#symbolic) | nightly | hours | high | crash, edge, security |
+| [Benchmarks and performance regression tests](#benchmark) | on-demand | minutes | medium | perf, regression |
+| [Chaos and fault injection](#chaos) | on-demand | minutes | high | resilience |
+| [Compatibility and cross-platform tests](#compatibility) | on-demand | minutes | medium | platform |
+| [Deterministic simulation](#simulation) | on-demand | minutes | high | concurrency, resilience, data |
+| [Flaky test detection](#flaky) | on-demand | minutes | low | concurrency |
+| [Model checking](#model-checking) | on-demand | minutes | high | concurrency, logic, resilience |
+| [Property-based UI exploration](#ui-property) | on-demand | minutes | medium | ui, visual, a11y, crash, logic, data, perf |
+| [Dynamic security scanning (DAST)](#dast) | on-demand | hours | medium | security |
+| [Fuzzing](#fuzz) | on-demand | hours | medium | crash, security, edge |
+| [Load, stress, spike and soak tests](#load) | on-demand | hours | high | perf, resilience, concurrency |
+| [Mutation testing](#mutation) | on-demand | hours | low | measures the net |
+| [Symbolic and concolic execution](#symbolic) | on-demand | hours | high | crash, edge, security |
 | [A/B and beta testing](#ab) | production | continuous | medium | requirements |
 | [Canary and progressive rollout](#canary) | production | continuous | medium | regression, perf, platform, wiring |
 | [Observability and error tracking](#observability) | production | continuous | medium | crash, perf, resilience, platform |
@@ -280,12 +280,12 @@ Random sequences of operations run against the system and a simple model, compar
 
 A tool drives the real UI with generated clicks, typing, scrolling and navigation, and checks temporal properties (always, eventually within, next) on every state it reaches, including leak properties over DOM nodes, listeners and heap.
 
-- **Tier / speed / setup:** gate · minutes · medium
+- **Tier / speed / setup:** on-demand · minutes · medium
 - **Catches:** ui, visual, a11y, crash, logic, data, perf
 - **Strengths:** Turns every design, product and accessibility rule into a check on every reachable screen, finds the bug that needs a dozen steps in an unplanned order, and shrinks the failing trace with a screenshot of each state.
 - **Gaps:** Random exploration only reaches shallow states unless runs are long, seeded with realistic data and steered with weighted actions; replay is not deterministic outside a deterministic hypervisor; a property never seen to fail may be checking nothing.
 - **Signal quality:** Good when every violation is shrunk and carries its trace, screenshots and the property name; poor when browser driver errors are counted as failures.
-- **Use when:** Any web or terminal UI an agent edits often: forms, checkout, dashboards, multi-step flows. A short run at the gate, long swarm fuzz campaigns nightly.
+- **Use when:** Any web or terminal UI an agent edits often: forms, checkout, dashboards, multi-step flows. Use only on demand. Turn findings into deterministic checks.
 - **Covers its gaps:** [End-to-end tests](#e2e), [Visual regression tests](#visual), [Model-based and stateful tests](#model)
 - **Tools:** JS/TS: Bombadil (@antithesishq/bombadil), Quickstrom · Any: Bombadil browser and terminal drivers
 
@@ -294,7 +294,7 @@ A tool drives the real UI with generated clicks, typing, scrolling and navigatio
 
 Coverage-guided mutation of inputs, looking for crashes, hangs and sanitizer failures.
 
-- **Tier / speed / setup:** nightly · hours · medium
+- **Tier / speed / setup:** on-demand · hours · medium
 - **Catches:** crash, security, edge
 - **Strengths:** Finds memory bugs, parser holes and security issues that nothing else does.
 - **Gaps:** Mostly finds crashes rather than wrong answers, and needs CPU time and a harness.
@@ -408,7 +408,7 @@ Explore thread and task interleavings systematically or under stress.
 
 Run the whole system on a fake clock, network and disk with a seeded scheduler, injecting faults.
 
-- **Tier / speed / setup:** nightly · minutes · high
+- **Tier / speed / setup:** on-demand · minutes · high
 - **Catches:** concurrency, resilience, data
 - **Strengths:** Every failure replays exactly from its seed, which agents can debug step by step.
 - **Gaps:** Requires designing the system for injectable time, I/O and randomness.
@@ -422,7 +422,7 @@ Run the whole system on a fake clock, network and disk with a seeded scheduler, 
 
 Measure latency, throughput, allocations or frame time of hot paths and compare to a baseline.
 
-- **Tier / speed / setup:** nightly · minutes · medium
+- **Tier / speed / setup:** on-demand · minutes · medium
 - **Catches:** perf, regression
 - **Strengths:** Catches the slow commit when it lands, not when users complain.
 - **Gaps:** Noisy on shared machines, and needs a stable baseline.
@@ -436,7 +436,7 @@ Measure latency, throughput, allocations or frame time of hot paths and compare 
 
 Drive expected, extreme, sudden or sustained traffic and watch latency, errors and memory.
 
-- **Tier / speed / setup:** nightly · hours · high
+- **Tier / speed / setup:** on-demand · hours · high
 - **Catches:** perf, resilience, concurrency
 - **Strengths:** Shows capacity, breaking points, leaks and autoscaling behaviour.
 - **Gaps:** Synthetic traffic differs from real traffic, and environments cost money.
@@ -450,7 +450,7 @@ Drive expected, extreme, sudden or sustained traffic and watch latency, errors a
 
 Kill processes, drop packets, add latency and fail dependencies on purpose.
 
-- **Tier / speed / setup:** nightly · minutes · high
+- **Tier / speed / setup:** on-demand · minutes · high
 - **Catches:** resilience
 - **Strengths:** Proves retries, timeouts and fallbacks actually work.
 - **Gaps:** Risky without good observability, and needs a production-like environment.
@@ -494,7 +494,7 @@ Automated audits for roles, labels, contrast and focus, plus manual screen reade
 
 Run the suite across browsers, OS versions, devices, runtimes and screen sizes.
 
-- **Tier / speed / setup:** nightly · minutes · medium
+- **Tier / speed / setup:** on-demand · minutes · medium
 - **Catches:** platform
 - **Strengths:** Catches the bug that only exists on Safari, Linux or an older OS.
 - **Gaps:** The matrix explodes, and device farms cost money.
@@ -566,7 +566,7 @@ Check dependencies against vulnerability databases and the repo for committed se
 
 Attack the running app with known exploit patterns.
 
-- **Tier / speed / setup:** nightly · hours · medium
+- **Tier / speed / setup:** on-demand · hours · medium
 - **Catches:** security
 - **Strengths:** Finds issues that are actually exploitable in the deployed configuration.
 - **Gaps:** Limited reach into authenticated or deep flows.
@@ -610,11 +610,11 @@ Measure which lines and branches the tests execute.
 
 Inject small bugs into the code and check that some test fails for each one.
 
-- **Tier / speed / setup:** nightly · hours · low
+- **Tier / speed / setup:** on-demand · hours · low
 - **Catches:** nothing directly; it measures how strong the other signals are
 - **Strengths:** The honest measure of whether tests check anything, and it names the exact unchecked line.
 - **Gaps:** Slow on large code, and equivalent mutants add noise.
-- **Signal quality:** Each surviving mutant is a concrete missing assertion.
+- **Signal quality:** Check survivors for equivalent behavior and unreachable inputs before adding assertions.
 - **Use when:** On the riskiest modules, or only on the lines a change touched.
 - **Covers its gaps:** [Property-based tests](#property)
 - **Tools:** JS/TS: StrykerJS · Python: mutmut, cosmic-ray · Swift: Muter · Rust: cargo-mutants · Go: gremlins · JVM: PIT
@@ -624,7 +624,7 @@ Inject small bugs into the code and check that some test fails for each one.
 
 Rerun tests many times, in random order and in parallel, to find nondeterminism.
 
-- **Tier / speed / setup:** nightly · minutes · low
+- **Tier / speed / setup:** on-demand · minutes · low
 - **Catches:** concurrency
 - **Strengths:** Restores trust in the signal, which agents need more than humans do.
 - **Gaps:** Finds the flake but not its cause.
@@ -640,7 +640,7 @@ Rerun tests many times, in random order and in parallel, to find nondeterminism.
 
 Exhaustively explore every state of a design written as a formal spec.
 
-- **Tier / speed / setup:** nightly · minutes · high
+- **Tier / speed / setup:** on-demand · minutes · high
 - **Catches:** concurrency, logic, resilience
 - **Strengths:** Finds design bugs in protocols and concurrency before any code exists.
 - **Gaps:** Checks the model, not the code, and large state spaces blow up.
@@ -668,7 +668,7 @@ Machine-checked proofs that code meets a specification for every input.
 
 Solve for inputs that reach each path through the code.
 
-- **Tier / speed / setup:** nightly · hours · high
+- **Tier / speed / setup:** on-demand · hours · high
 - **Catches:** crash, edge, security
 - **Strengths:** Reaches deep branches guarded by exact values that random inputs never hit.
 - **Gaps:** Path explosion on large programs.

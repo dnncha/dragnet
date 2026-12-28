@@ -1,0 +1,9 @@
+[
+  {"id":"pitch-release","first":"Stale tracking","next":"Stale tracking","prior":"Reset old pitch after silence","incident":"Muted string retained a target during fast switching","repeat":true},
+  {"id":"superseded-play","first":"Superseded playback","next":"superseded-playback","prior":"Invalidate play when the cue changes","incident":"Delayed replay overrode Stop","repeat":true},
+  {"id":"missing-gate","first":"Test never run by the gate","next":"test never run by the gate","prior":"Include template tests","incident":"Pricing fixture went stale outside the gate","repeat":true},
+  {"id":"artifact-drift","first":"Generated artifact drifts from source","next":"generated artifact drifts from source","prior":"Rebuild generated files","incident":"Published data diverged from source","repeat":true},
+  {"id":"pitch-control","first":"Stale tracking","next":"Harmonic lock","prior":"Reset old pitch","incident":"Wrong octave on fresh attack","repeat":false},
+  {"id":"audio-control","first":"Superseded playback","next":"Timing feedback","prior":"Cancel delayed playback","incident":"Timing readout moved late","repeat":false},
+  {"id":"checkout-control","first":"Payment status","next":"Trial eligibility","prior":"Reconcile payment","incident":"Expired trial still advertised","repeat":false}
+]

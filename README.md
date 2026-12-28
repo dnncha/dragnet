@@ -10,15 +10,11 @@ An agent improves only as fast as its signals tell it it's wrong. Strict types, 
 
 ## What it does
 
-1. **Recon.** `scripts/recon.sh` lists a repo's languages, tests, type and lint strictness, gate commands, escaped bugs, fix hotspots, and fixes that shipped without a test.
-2. **Risk surfaces.** Names where the project can hurt users, weighted by where bugs keep landing.
-3. **Net map.** Marks each risk as covered, late or a hole. Coverage here means risk × signal, with mutation testing to check that tests actually assert something.
-4. **Escape analysis.** Every bug that got through, and every defect a new signal catches, is fixed along with its siblings. Then its whole class gets a guard from the top of a prevention ladder: make it impossible with a type, delete the dangerous API, ban it with a lint rule, or sweep the surface, before falling back to assertions, properties and regression tests. Each guard runs at the fastest tier it can, so the next instance fails within seconds of the edit, and is proven red on the old code and on a planted sibling.
-5. **Tight loop.** One inner-loop command and one gate command, with flakes fixed or quarantined and slow suites moved to nightly runs.
-6. **NET.md.** A short file at the repo root that tells every future agent session how the net works. `scripts/netcheck.py` runs in the gate and fails when a signal has no trigger (a suite that only runs by hand), an escape claims a rung with no guard behind it, or a guard sits below the lint-rule rung without a written reason. It lists unproved guards, deferred climbs and recurring classes as backlog.
-7. **Close holes now.** Each new signal is proven by injecting the bug it targets and watching it fail. Whatever it catches in today's code gets fixed in the same session, not baselined.
+Dragnet starts with recent changes, recurring defects and the journeys people rely on. It fixes confirmed bugs and their siblings, then compares guards by reach, fidelity, speed and reliability. A guard earns credit by detecting the original fault and a different example, passing the fix and a valid control, and running in the regular gate.
 
-It ships with a catalog of 50 techniques: tier, speed, setup cost, strengths, gaps, signal quality, what covers each gap, and tools for JS/TS, Python, Swift, Rust, Go and the JVM. It also has a catch map from 17 bug classes to the signals that catch them, earliest first.
+[Proof instructions](skills/dragnet/references/escapes.md) explain the executable checks. [NET.md](skills/dragnet/references/net-template.md) tracks observable outcomes, repeat investigations and proof receipts. Older logs stay readable. Prose and historical rung numbers cannot establish verification. The JSON report now exposes receipt counts, unverified rows, repeat candidates and format errors instead of rung scores.
+
+Run `bash tools/check.sh` for the regression suite. Run `python3 tools/benchmark.py` on demand for the [historical challenge](skills/dragnet/references/benchmark.md).
 
 ## Install
 
@@ -44,7 +40,7 @@ ln -s ~/dragnet/skills/dragnet ~/.claude/skills/dragnet
 
 ## Use
 
-`/dragnet` with nothing after it runs deep mode: it dives the whole project, fixes every defect it finds, closes the holes in the net, speeds up the loop and ships the result. With a bug, a slow suite or a question after it, it does just that job. Agents also invoke it on their own mid-task when a bug surfaces later than it should have.
+`/dragnet` with nothing after it runs deep mode: it investigates the highest-risk areas first, fixes confirmed defects, verifies the guards and ships a focused wave. With a bug, a slow suite or a question after it, it does just that job. Agents also invoke it on their own mid-task when a bug surfaces later than it should have.
 
 ```text
 /dragnet
@@ -59,7 +55,9 @@ The full field guide is at [notchbird.com/testing](https://notchbird.com/testing
 
 ```text
 skills/dragnet/SKILL.md                 the procedure
-skills/dragnet/scripts/recon.sh         repo scan
+skills/dragnet/scripts/recon.sh         incremental repo scan
+skills/dragnet/scripts/prove.py         record five proof runs
+skills/dragnet/scripts/netcheck.py      validate logs and receipts
 skills/dragnet/scripts/bombadil-campaign.mjs  Bombadil fuzz, shrink and coverage runner
 skills/dragnet/references/catalog.md    50 techniques (generated)
 skills/dragnet/references/catch-map.md  bug class → signals (generated)

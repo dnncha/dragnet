@@ -2,7 +2,12 @@
 set -u
 
 repo="${1:-.}"
-days="${2:-90}"
+scripts="$(cd "$(dirname "$0")" && pwd)"
+days="${2:-30}"
+if ! [[ "$days" =~ ^[0-9]+$ ]]; then
+  echo "expected a history window in days" >&2
+  exit 2
+fi
 cd "$repo" || { echo "dragnet recon: cannot enter $repo" >&2; exit 2; }
 
 if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
@@ -23,6 +28,16 @@ line() { printf -- '- %s\n' "$1"; }
 echo "# dragnet recon: $(basename "$(pwd)")"
 echo "path: $(pwd)"
 [ "$in_git" = 1 ] && echo "head: $(git rev-parse --short HEAD 2>/dev/null) on $(git branch --show-current 2>/dev/null)"
+
+if [ -f NET.md ]; then
+  section "Investigate repeat escapes and unverified guards first"
+  python3 "$scripts/netcheck.py" NET.md || echo "Check the log errors before trusting coverage"
+fi
+if [ "$in_git" = 1 ]; then
+  section "Current changes and recent paths"
+  git status --short | head -40
+  git log --no-merges -n 25 --since="$days days ago" --format= --name-only | grep -v '^$' | sort | uniq -c | sort -rn | head -20
+fi
 
 section "Languages (tracked files)"
 for pair in "TypeScript:\.(ts|tsx)$" "JavaScript:\.(js|jsx|mjs|cjs)$" "Python:\.py$" "Swift:\.swift$" "Rust:\.rs$" "Go:\.go$" "Kotlin:\.kt$" "Java:\.java$" "C/C++:\.(c|cc|cpp|h|hpp)$" "Ruby:\.rb$"; do
@@ -119,7 +134,7 @@ if [ "$in_git" = 1 ]; then
   git log --no-merges --since="$since" -i -E --grep='^(fix|hotfix|revert|bug)|\bfix(es|ed)?\b|regression|broke|crash' --name-only --format= 2>/dev/null \
     | grep -Ev '(^|/)(tests?|__tests__|Tests|spec)/|[._-](test|spec)\.|_test\.|\.lock$|\.md$|^$' \
     | sort | uniq -c | sort -rn | head -15 | sed 's|^ *||;s|^|- |'
-  section "Fixes that shipped without a test change"
+  section "Sample of fix-like commits without a detected test change"
   git log --no-merges --since="$since" -i -E --grep='^(fix|hotfix|bug)|\bfix(es|ed)?\b|regression|crash' --format='%h' 2>/dev/null | head -60 | while read -r sha; do
     changed=$(git show --name-only --format= "$sha" 2>/dev/null)
     printf '%s\n' "$changed" | grep -Eq '(^|/)(tests?|__tests__|Tests|spec|e2e)/|[._-](test|spec)\.|_test\.|Tests?\.swift$' || git log -1 --format='- %h %s' "$sha"
@@ -127,4 +142,4 @@ if [ "$in_git" = 1 ]; then
 fi
 
 section "Next"
-echo "Time each loop command above, then follow SKILL.md step 2."
+echo "Check recent production evidence and critical journeys. Time the fastest relevant checks. Expand only where evidence is missing."

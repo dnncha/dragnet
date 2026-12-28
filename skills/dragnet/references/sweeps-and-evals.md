@@ -2,7 +2,7 @@
 
 These four patterns delivered the highest return across real dragnet runs. Reuse them directly instead of inventing one-off checks per repo.
 
-## 1. Mobile & Design-System Sweep (Rung 4)
+## 1. Mobile & Design-System Sweep
 
 Turn `DESIGN.md` and mobile layout rules into one Playwright sweep that visits every key route at phone and desktop viewports and fails with grep-friendly locators.
 
@@ -15,7 +15,7 @@ What to assert on every route:
 
 Reporting rule: print `route`, `viewport`, `rule`, `locator` (`href`, `id`, `data-testid`, or nearest labelled text), and `actual vs expected` so an agent fixes every finding in one pass without searching.
 
-## 2. Written-Rules-to-Enforcement Inventory & Intent Linter (Rung 3–4)
+## 2. Written-Rules-to-Enforcement Inventory & Intent Linter
 
 Written product rules in `DESIGN.md`, `PRODUCT.md`, or `AGENTS.md` rot unless wired to code.
 
@@ -28,7 +28,7 @@ Written product rules in `DESIGN.md`, `PRODUCT.md`, or `AGENTS.md` rot unless wi
 
 Prove each rule by planting one violation in a scratch edit and watching the linter name the file and line.
 
-## 3. Live-Journey Drift Guard (Rung 4)
+## 3. Live-Journey Drift Guard
 
 Production synthetic checks (`verify --live`) silently drift when UI labels, buttons, or flows change — turning a real prod monitor into permanent red noise.
 
@@ -49,4 +49,4 @@ BENCH_SCORE {"score": 92.5, "direction": "higher", "unit": "pts", "tolerance": 0
 Rules that keep scored evals honest:
 - **`identity` hash:** hash the fixture set + rubric/scoring code. If someone edits fixtures to game the score, the scheduler marks the comparison `incomparable` (`baseline-shift`) instead of `improved`.
 - **Fail on `unmeasured > 0`:** never let skipped or missing criteria silently pass as green.
-- **Split offline vs live:** run deterministic offline evals in `net-schedule.json` (or PR gates), and keep live commercial truth (Stripe, DB ledger, App Store Connect, Search Console) in a separate weekly scorecard so offline proxies never diverge from real outcomes.
+- **Split offline vs live:** run deterministic offline evals on demand or in focused PR checks, and keep live commercial truth (Stripe, DB ledger, App Store Connect, Search Console) in a separate weekly scorecard so offline proxies never diverge from real outcomes.

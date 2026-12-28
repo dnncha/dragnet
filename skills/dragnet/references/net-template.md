@@ -1,54 +1,38 @@
-# NET.md template
+# Feedback log
 
-Copy this layout to `NET.md` at the repository root and fill it in. Keep it short, and keep it current: update it on every escape.
+Copy the block, replace the example commands and describe actual coverage. Keep the log short. Archive settled detail with a link, retaining class names, dates, outcomes and proof history for recurrence analysis.
 
 ```markdown
 # Feedback net
 
-Inner loop: `<one command, typical time>`
-Gate: `<one command, typical time>`
-Scheduled: `<command>` (<scheduler, cadence, where red goes>)
+Inner loop runs `python3 -m unittest`. The gate runs `bash tools/check.sh`.
 
-## Signals by tier
+## Signals
 
 | Tier | Signal | Command | Runs | Time | Status |
 |---|---|---|---|---|---|
-| edit | Strict types | `...` | compiler, inner, gate | 4 s | honest |
-| inner | Unit tests | `...` | inner, gate | 9 s | honest |
-| gate | Integration tests | `...` | gate | 2 min | 1 quarantined: <name, reason> |
-| nightly | Fuzz parser | `...` | scheduled: cron on the build machine, 03:00 daily, red opens an issue | 1 h | honest |
-| weekly | Mutation testing of the money core | `...` | scheduled: launchd, Sunday 04:00, red opens an issue | 20 min | 84% killed on <date> |
-| production | Error tracking | Sentry project <name> | live | live | |
-
-## Scored signals & benchmarks (optional)
-
-Use this table for hill-climbing product, UX, or commercial evals (see `references/sweeps-and-evals.md`) so agents can track quality trajectory, not only binary pass/fail.
-
-| Signal | Metric | Direction | Baseline | Current | Fixture hash | Runs |
-|---|---|---|---|---|---|---|
-| Mobile UX sweep | Violations across key routes | lower | 12 | 0 | `sha256:...` | gate |
-| Price accuracy bench | MAE vs ground-truth suppliers (€) | lower | 4.20 | 1.15 | `sha256:...` | scheduled: daily, `BENCH_SCORE` |
+| inner | Unit tests | python3 -m unittest | inner, gate | 2 s | deterministic |
 
 ## Risk surfaces
 
-| Surface | Paths | Risk (L×I) | Covered by | Status |
+| Journey | Paths | Impact and likelihood | Observable outcome | Evidence gap |
 |---|---|---|---|---|
-| Payment webhook | `src/billing/` | high × high | integration, schema | late: no contract test |
-| Markdown parser | `src/md/` | med × med | unit | hole: no property or fuzz |
+| Import | src/import | high, recent fixes | Saved rows reopen intact | Recovery after cancel |
 
-## Holes, ranked
+## Holes
 
-1. <hole> → <signal to add> (tier, est. cost)
-2. ...
+1. Replay cancel during import and reopen the saved data.
 
 ## Escape log
 
-| Date | Symptom | Root cause | Class | Caught by | Fixed (+siblings) | Class guard | Rung | Time to red | Proved |
-|---|---|---|---|---|---|---|---|---|---|
-
-Runs names what triggers each signal: `compiler`, `hook`, `inner`, `gate`, `release`, `live`, or `scheduled: <scheduler, cadence, where red goes>`. "By hand" is not a trigger; such a signal belongs in Holes until something runs it.
-
-Rung is the prevention ladder in dragnet's escapes.md: 1 impossible, 2 deleted path, 3 rule, 4 sweep, 5 assertion, 6 property or fuzz, 7 regression test, 8 production. Write the number first, then the name, and for 5 to 8 add `above:` with why rungs 1 to 4 are impossible here, for example `7 regression test; above: one call site, value comes from the network`. Proved means red on the pre-fix code and on a planted sibling.
-
-Check it with `python3 tools/netcheck.py NET.md` (copied from dragnet's `scripts/netcheck.py`), and run that in the gate. Check a whole portfolio of repos at once with `python3 scripts/netcheck.py --fleet ~/github/*/NET.md`.
+| Date | Class | Symptom | Cause and fix | Guard | Outcome | Reach | Fidelity | Speed | Reliability | Proved | Review |
+|---|---|---|---|---|---|---|---|---|---|---|---|
 ```
+
+Append one row per incident. Use ISO dates and stable class names. Put a short guard ID in Guard and the user-visible invariant in Outcome. Speed includes measured time to first failure. Record the scope, environment, repeat results and remaining limits. Escape literal pipes with `\|`.
+
+Proved takes `receipt: proofs/import.json` or `unverified: reason`. See [proof collection](escapes.md). On a repeat, put one of `bypassed`, `removed`, `incomplete`, `narrower` or `distinct` in Review followed by a colon, a space and the specific reason. A reviewed repeat requires fresh evidence. Same-day and undated matches need chronology checked. Use a distinct class for unrelated causes once verified.
+
+Keep prior tables intact. Append a table in the new format under the same heading. Preserve missing proof as unverified. Run `python3 tools/netcheck.py NET.md` in the gate. It checks structure and any supplied receipts. Use `--strict` to also fail on outstanding reviews or missing evidence in a fully migrated log. Use `--fleet --json` with paths for an inventory. Scripts need Python 3.9 or newer.
+
+Use Runs for real triggers such as compiler, inner, gate, release, live or scheduled operational monitoring with scheduler and cadence. List exploratory runs separately. Optional scored signals follow [the evaluation guide](sweeps-and-evals.md).
