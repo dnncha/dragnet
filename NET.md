@@ -21,3 +21,4 @@ A false proof can hide every later recurrence. Replay empty guards and incomplet
 
 | Date | Class | Symptom | Cause and fix | Guard | Outcome | Reach | Fidelity | Speed | Reliability | Proved | Review |
 |---|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-28 | False proof | Empty guards received credit | Missing columns implied success. Require named guards and check receipts. | guard-required | Reject unnamed guards | Missing proof and placeholder guard | Real parser on minimized logs | 113 ms | Both faults rejected on repeated Agent37 runs, two valid controls passed | receipt: proofs/guard-required.json | |

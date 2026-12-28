@@ -7,13 +7,13 @@
   "class": "False proof",
   "date": "2026-12-28",
   "files": {
+    "scripts/gate.sh": "26157bb89b44dabe8572f8856f843746f66ea519da42f29363dd2fbc8baee167",
     "skills/dragnet/scripts/netcheck.py": "b98d1fee4ea6ecde252204f116a98b0819083a2f2a36a8049c8b228fa4d1b105",
-    "tests/guard.py": "130bce0dd9341facae16015909881e58388c7c22a6172368f8b3094945971817",
-    "tools/check.sh": "872ab2df713a871cbd10e6625f6de2d04f22bd92ab38ac5409854990e955dca0"
+    "tests/guard.py": "130bce0dd9341facae16015909881e58388c7c22a6172368f8b3094945971817"
   },
   "gate": [
     "bash",
-    "tools/check.sh"
+    "scripts/gate.sh"
   ],
   "guard": "guard-required",
   "outcome": "Reject unnamed guards",
@@ -21,27 +21,27 @@
     "control": {
       "exit": 0,
       "marker": "PASS guard-required control",
-      "ms": 49.23
+      "ms": 108.636
     },
     "fixed": {
       "exit": 0,
       "marker": "PASS guard-required fixed",
-      "ms": 51.02
+      "ms": 99.606
     },
     "gate": {
       "exit": 0,
       "marker": "PASS guard-required",
-      "ms": 1291.834
+      "ms": 3778.873
     },
     "original": {
       "exit": 1,
       "marker": "FAIL guard-required original",
-      "ms": 48.858
+      "ms": 112.606
     },
     "sibling": {
       "exit": 1,
       "marker": "FAIL guard-required sibling",
-      "ms": 51.811
+      "ms": 86.448
     }
   },
   "version": 1
