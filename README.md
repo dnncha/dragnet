@@ -14,7 +14,7 @@ Dragnet starts with recent changes, recurring defects and the journeys people re
 
 [Proof instructions](skills/dragnet/references/escapes.md) explain the executable checks. [NET.md](skills/dragnet/references/net-template.md) tracks observable outcomes, repeat investigations and proof receipts. Older logs stay readable. Prose and historical rung numbers cannot establish verification. The JSON report now exposes receipt counts, unverified rows, repeat candidates and format errors instead of rung scores.
 
-Run `bash tools/check.sh` for the regression suite. Run `python3 tools/benchmark.py` on demand for the [historical challenge](skills/dragnet/references/benchmark.md).
+Run `bash scripts/gate.sh` for the regression suite. Run `python3 tools/benchmark.py` on demand for the [historical challenge](skills/dragnet/references/benchmark.md).
 
 ## Install
 

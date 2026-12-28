@@ -21,14 +21,14 @@ There is no fixed rank. A type or a removed API may eliminate invalid states. A 
 
 Use an isolated, reviewed fixture adapter. It runs the same assertion against an original failure, a genuinely different sibling, corrected behaviour and an unrelated valid example. Use a pre-fix snapshot or replay the recorded failure input against a faithful broken fixture. Never mutate the working tree, run against a real customer or special-case the assertion to match an expected verdict. Check each failure’s actual diagnostic before emitting the marker. Unexpected exceptions, timeouts, missing fixtures and skips must not print success or expected-failure markers.
 
-Run from the target repository. Use a stable guard ID and a new filename per incident. The following example uses Dragnet’s own fixture. Inspect tests/guard.py and tools/check.sh first.
+Run from the target repository. Use a stable guard ID and a new filename per incident. The following example uses Dragnet’s own fixture. Inspect tests/guard.py and scripts/gate.sh first.
 
 ```sh
 python3 skills/dragnet/scripts/prove.py \
   --guard guard-required --bug "False proof" --date 2026-12-28 \
   --outcome "Reject unnamed guards" \
-  --check "python3 -B tests/guard.py" --gate "bash tools/check.sh" \
-  --file tests/guard.py --file skills/dragnet/scripts/netcheck.py --file tools/check.sh \
+  --check "python3 -B tests/guard.py" --gate "bash scripts/gate.sh" \
+  --file tests/guard.py --file skills/dragnet/scripts/netcheck.py --file scripts/gate.sh \
   --output proof.json
 ```
 

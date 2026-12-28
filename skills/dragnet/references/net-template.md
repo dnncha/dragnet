@@ -5,7 +5,7 @@ Copy the block, replace the example commands and describe actual coverage. Keep 
 ```markdown
 # Feedback net
 
-Inner loop runs `python3 -m unittest`. The gate runs `bash tools/check.sh`.
+Inner loop runs `python3 -m unittest`. The gate runs `bash scripts/gate.sh`.
 
 ## Signals
 

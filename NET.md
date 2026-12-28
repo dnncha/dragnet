@@ -1,13 +1,13 @@
 # Dragnet feedback net
 
-Run `python3 -B tests/guard.py` for a focused check and `bash tools/check.sh` for the gate.
+Run `python3 -B tests/guard.py` for a focused check and `bash scripts/gate.sh` for the gate.
 
 ## Signals
 
 | Tier | Signal | Command | Runs |
 |---|---|---|---|
 | inner | Malformed and valid log fixtures | python3 -B tests/guard.py | inner, gate |
-| gate | Receipt, recurrence, recon and policy regressions | bash tools/check.sh | gate |
+| gate | Receipt, recurrence, recon and policy regressions | bash scripts/gate.sh | gate |
 
 ## Risk surfaces
 
@@ -21,4 +21,3 @@ A false proof can hide every later recurrence. Replay empty guards and incomplet
 
 | Date | Class | Symptom | Cause and fix | Guard | Outcome | Reach | Fidelity | Speed | Reliability | Proved | Review |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| 2026-12-28 | False proof | Empty guards received credit | Missing columns implied success. Require named guards and check receipts. | guard-required | Reject unnamed guards | Missing proof and placeholder guard | Real parser on minimized logs | 49 ms | Both faults rejected on two Agent37 runs, two valid controls passed | receipt: proofs/guard-required.json | |
