@@ -29,7 +29,7 @@ class Guide(unittest.TestCase):
         self.assertTrue(valid(readme, homepage))
         self.assertFalse(valid(readme.replace(GUIDE, OLD), homepage))
         self.assertFalse(valid(readme, OLD))
-        print("PASS guide-links", flush=True)
+        print("\nPASS guide-links", flush=True)
 
 
 if __name__ == "__main__":
