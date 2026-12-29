@@ -1,0 +1,47 @@
+{
+  "check": [
+    "python3",
+    "-B",
+    "tests/test_guide.py"
+  ],
+  "class": "Broken help links",
+  "date": "2026-12-29",
+  "files": {
+    "scripts/gate.sh": "26157bb89b44dabe8572f8856f843746f66ea519da42f29363dd2fbc8baee167",
+    "tests/test_guide.py": "7284254ca649adabdeec67cc7c35bafe4bba3c099acd93bada435662c77d53cd"
+  },
+  "gate": [
+    "bash",
+    "scripts/gate.sh"
+  ],
+  "guard": "guide-links",
+  "outcome": "Open the bundled guide and repository",
+  "runs": {
+    "control": {
+      "exit": 0,
+      "marker": "PASS guide-links control",
+      "ms": 100.962
+    },
+    "fixed": {
+      "exit": 0,
+      "marker": "PASS guide-links fixed",
+      "ms": 102.535
+    },
+    "gate": {
+      "exit": 0,
+      "marker": "PASS guide-links",
+      "ms": 2357.88
+    },
+    "original": {
+      "exit": 1,
+      "marker": "FAIL guide-links original",
+      "ms": 85.811
+    },
+    "sibling": {
+      "exit": 1,
+      "marker": "FAIL guide-links sibling",
+      "ms": 86.648
+    }
+  },
+  "version": 1
+}
