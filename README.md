@@ -49,7 +49,7 @@ ln -s ~/dragnet/skills/dragnet ~/.claude/skills/dragnet
 /dragnet what do our tests actually cover?
 ```
 
-The full field guide is at [notchbird.com/testing](https://notchbird.com/testing/).
+Read the [field guide](skills/dragnet/SKILL.md) for the procedure and links to the reference material.
 
 ## Layout
 
