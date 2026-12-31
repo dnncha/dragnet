@@ -83,7 +83,7 @@ has '\.xcodeproj/|\.xcworkspace/' && line "Xcode project"
 [ "$(grep_files '\.swift$' 'import XCTest')" -gt 0 ] && line "XCTest in use"
 if [ -f Cargo.toml ]; then
   for dep in proptest quickcheck insta criterion divan loom shuttle rstest; do
-    grep -q "^$dep\|^\[.*\]$dep\| $dep " Cargo.toml 2>/dev/null; grep -q "$dep" Cargo.toml && line "cargo: $dep"
+    grep -q "$dep" Cargo.toml && line "cargo: $dep"
   done
 fi
 if [ -f go.mod ]; then
@@ -94,9 +94,12 @@ fi
 for f in .swiftlint.yml .eslintrc .eslintrc.js .eslintrc.json eslint.config.js eslint.config.mjs biome.json ruff.toml .golangci.yml clippy.toml .semgrep.yml .gitleaks.toml; do
   [ -f "$f" ] && line "lint config: $f"
 done
-[ "$(grep_files '\.(ts|tsx)$' ': any\b|as any\b|@ts-ignore')" -gt 0 ] && line "TypeScript escape hatches (any, @ts-ignore) in $(grep_files '\.(ts|tsx)$' ': any\b|as any\b|@ts-ignore') files"
-[ "$(grep_files '\.py$' 'type: ignore')" -gt 0 ] && line "Python type: ignore in $(grep_files '\.py$' 'type: ignore') files"
-[ "$(grep_files '\.swift$' '[a-zA-Z)\]]!\.|try!|as!')" -gt 0 ] && line "Swift force unwraps or try! in $(grep_files '\.swift$' '[a-zA-Z)\]]!\.|try!|as!') files"
+ts_escapes=$(grep_files '\.(ts|tsx)$' ': any\b|as any\b|@ts-ignore')
+[ "$ts_escapes" -gt 0 ] && line "TypeScript escape hatches (any, @ts-ignore) in $ts_escapes files"
+py_ignores=$(grep_files '\.py$' 'type: ignore')
+[ "$py_ignores" -gt 0 ] && line "Python type: ignore in $py_ignores files"
+swift_forces=$(grep_files '\.swift$' '[a-zA-Z)\]]!\.|try!|as!')
+[ "$swift_forces" -gt 0 ] && line "Swift force unwraps or try! in $swift_forces files"
 
 section "Gate and loop commands"
 for pkg in $pkgs; do
